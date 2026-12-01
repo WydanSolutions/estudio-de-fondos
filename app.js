@@ -91,7 +91,7 @@ function dims(st){const d=devOf(st.device);let w=d.w,h=d.h;if(d.t==='tablet'&&st
 
 // ---------- logos ----------
 const TINTES=[{k:'original',n:'Original'},{k:'plateado',n:'Plateado'},{k:'oroRosa',n:'Oro rosa'},{k:'dorado',n:'Dorado'},
-  {k:'marino',n:'Azul marino'},{k:'blanco',n:'Blanco'},{k:'rosa',n:'Color 3'},{k:'acento',n:'Color detalle'},{k:'custom',n:'Otro…'}];
+  {k:'marino',n:'Azul marino'},{k:'blanco',n:'Blanco'},{k:'negro',n:'Negro'},{k:'rosa',n:'Color 3'},{k:'acento',n:'Color detalle'},{k:'custom',n:'Otro…'}];
 const GRADS={plateado:['#7d838b','#eef0f3','#a3a9b1','#f8f9fb','#8a9099'],oroRosa:['#a35d6a','#f5d0c5','#c98b8f','#f9e2da','#b76e79'],dorado:['#8a6514','#f7e7a1','#c9a227','#fbefbf','#a67c1f']};
 const LOGOS=[
   {id:'wydan_arbol',grupo:'Wydan',n:'Árbol',src:'assets/wydan-horizontal.png',crop:[0,0,570,565],modo:'color'},
@@ -126,7 +126,7 @@ async function ensureLogo(id){
   else if(L.modo!=='tarjeta')c=trim(c);
   L.base=c;L.tints={};return c;
 }
-function tintColorOf(st,l){const P=st.colors;return {marino:'#1b2a44',blanco:'#ffffff',rosa:P.c3,acento:P.acc,custom:l.tintColor}[l.tint]}
+function tintColorOf(st,l){const P=st.colors;return {marino:'#1b2a44',blanco:'#ffffff',negro:'#111111',rosa:P.c3,acento:P.acc,custom:l.tintColor}[l.tint]}
 function tinted(L,tint,solid){
   if(!L.base)return null;if(L.modo==='tarjeta'||tint==='original')return L.base;const key=tint+'|'+(solid||'');if(L.tints[key])return L.tints[key];
   const b=L.base;const c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d');x.drawImage(b,0,0);x.globalCompositeOperation='source-in';
@@ -135,7 +135,7 @@ function tinted(L,tint,solid){
 }
 // color aproximado de cada tinte (para medir contraste)
 function tintSample(st,l){const P=st.colors;switch(l.tint){case 'original':return l.id.startsWith('wydan')?'#2f5578':'#141414';case 'plateado':return '#c9cdd3';case 'oroRosa':return '#d8a5a5';case 'dorado':return '#d4af37';
-  case 'marino':return '#1b2a44';case 'blanco':return '#ffffff';case 'rosa':return P.c3;case 'acento':return P.acc;case 'custom':return l.tintColor;default:return '#000000'}}
+  case 'marino':return '#1b2a44';case 'blanco':return '#ffffff';case 'negro':return '#111111';case 'rosa':return P.c3;case 'acento':return P.acc;case 'custom':return l.tintColor;default:return '#000000'}}
 
 // ---------- estado ----------
 const LDEF={id:'ninguno',tint:'original',tintColor:'#1f3350',size:34,x:0.5,y:0.58,alpha:1,badge:false,badgeColor:'#ffffff'};
@@ -263,8 +263,9 @@ async function ensureAll(st){for(const l of st.logos)await ensureLogo(l.id);if(s
 const prev=$('#preview');let rects=[];let guides=null;
 function layoutFrame(){
   const {d,w,h}=dims(state);const fr=$('#deviceFrame');fr.className='device '+d.t+(d.round?' round':'');const colW=Math.min($('.preview-col').clientWidth||400,440);let cw;
-  if(d.t==='phone'){cw=Math.min(640,window.innerHeight*0.68)*w/h}
-  else if(d.t==='tablet'){cw=w<h?Math.min(560,window.innerHeight*0.62)*w/h:colW-50}
+  const wide=window.innerWidth>900;const avail=wide?Math.max(300,window.innerHeight-430):Math.min(640,window.innerHeight*0.68);
+  if(d.t==='phone'){cw=Math.min(640,avail)*w/h}
+  else if(d.t==='tablet'){cw=w<h?Math.min(560,avail)*w/h:colW-50}
   else if(d.t==='laptop')cw=colW-80;else cw=d.round?230:210;
   cw=Math.max(120,Math.min(cw,colW-40));prev.style.width=cw+'px';prev.style.height=(cw*h/w)+'px';
   document.documentElement.style.setProperty('--ar',`${w}/${h}`);document.body.classList.toggle('landscape',w>h*1.05);
@@ -343,9 +344,21 @@ $('#archivoLogo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)
   const l=cur();l.id='propio';l.tint='original';syncUI();await refresh();drawLogoThumb($('[data-l=propio] canvas'),L)};r.readAsDataURL(f)});
 $('#quitarFondo').addEventListener('change',async()=>{const L=logoById('propio');L.quitar=$('#quitarFondo').checked;L.base=null;if(L.src){await refresh();drawLogoThumb($('[data-l=propio] canvas'),L)}});
 TINTES.forEach(t=>{const b=document.createElement('button');b.className='chip';b.dataset.t=t.k;
-  const sw=GRADS[t.k]?`linear-gradient(135deg,${GRADS[t.k].join(',')})`:({original:'conic-gradient(#1f3350 0 33%,#3d6a92 0 66%,#9aa0a6 0)',marino:'#1b2a44',blanco:'#fff',rosa:'#c97b90',acento:'#7fb0e6',custom:'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}[t.k]);
+  const sw=GRADS[t.k]?`linear-gradient(135deg,${GRADS[t.k].join(',')})`:({original:'conic-gradient(#1f3350 0 33%,#3d6a92 0 66%,#9aa0a6 0)',marino:'#1b2a44',blanco:'#fff',negro:'#111',rosa:'#c97b90',acento:'#7fb0e6',custom:'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}[t.k]);
   b.innerHTML=`<span class="sw" style="background:${sw}"></span>${t.n}`;b.onclick=()=>{cur().tint=t.k;syncUI();refresh()};$('#tintes').appendChild(b)});
 $$('#slotTabs button').forEach(b=>b.onclick=()=>{state.slot=+b.dataset.slot;syncUI()});
+// barra rápida del logo debajo de la vista previa
+$$('#slotTabs2 button').forEach(b=>b.onclick=()=>{state.slot=+b.dataset.slot;syncUI()});
+const QT=[['original','conic-gradient(#1f3350 0 33%,#3d6a92 0 66%,#9aa0a6 0)','Original'],['marino','#1b2a44','Azul marino'],['blanco','#ffffff','Blanco'],['negro','#111111','Negro'],
+  ['plateado',`linear-gradient(135deg,${GRADS.plateado.join(',')})`,'Plateado'],['oroRosa',`linear-gradient(135deg,${GRADS.oroRosa.join(',')})`,'Oro rosa'],['dorado',`linear-gradient(135deg,${GRADS.dorado.join(',')})`,'Dorado'],
+  ['rosa','#c97b90','Color 3 de la paleta'],['acento','#7fb0e6','Color detalle de la paleta'],['custom','conic-gradient(red,yellow,lime,cyan,blue,magenta,red)','Elegir cualquier color']];
+QT.forEach(([k,bg,n])=>{const b=document.createElement('button');b.className='qt';b.dataset.t=k;b.title=n;b.setAttribute('aria-label',n);b.style.background=bg;
+  if(k==='custom'){const i=document.createElement('input');i.type='color';i.value='#3d6a92';i.addEventListener('input',()=>{cur().tint='custom';cur().tintColor=i.value;syncUI(false);refresh()});b.appendChild(i)}
+  else b.onclick=()=>{cur().tint=k;syncUI();refresh()};$('#quickTints').appendChild(b)});
+let holdT,holdI,sizeT;function stepSize(d){const l=cur();if(!l||l.id==='ninguno')return;l.size=Math.max(5,Math.min(95,Math.round(l.size)+d*2));syncUI(false);quickDraw();clearTimeout(sizeT);sizeT=setTimeout(refresh,250)}
+[['#sizeMinus',-1],['#sizePlus',1]].forEach(([id,d])=>{const b=$(id);const stop=()=>{clearTimeout(holdT);clearInterval(holdI)};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();stepSize(d);holdT=setTimeout(()=>{holdI=setInterval(()=>stepSize(d),80)},350)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stepSize(d)}})});
 LAYOUTS.forEach(L=>{const b=document.createElement('button');b.className='chip plain';b.textContent=L.n;b.onclick=async()=>{await applyLayout(L);syncUI();refresh()};$('#layouts').appendChild(b)});
 // caja normalizada que ocupará un logo (con círculo incluido), sin dibujar
 function boxN(st,i){const l=st.logos[i];const L=logoById(l.id);if(!L||!L.base)return null;const {w:W,h:H}=dims(st);const img=tinted(L,l.tint,tintColorOf(st,l));const b=logoBox(W,H,l,img);let hw=b.w/2,hh=b.h/2;
@@ -390,6 +403,10 @@ function syncUI(full=true){
   $$('.logo-opt').forEach(b=>b.classList.toggle('on',b.dataset.l===l.id));
   $$('#tintes .chip').forEach(b=>b.classList.toggle('on',b.dataset.t===l.tint));
   $$('#slotTabs button').forEach(b=>b.classList.toggle('on',+b.dataset.slot===state.slot));
+  $$('#slotTabs2 button').forEach(b=>b.classList.toggle('on',+b.dataset.slot===state.slot));
+  {const LL=logoById(l.id);const none=l.id==='ninguno';const card=LL&&LL.modo==='tarjeta';$('#lbName').textContent=none?'Sin logo':LL.n;$('#sizeOut').textContent=none?'–':Math.round(l.size)+'%';
+   $('#logoBar').classList.toggle('disabled',none);$('#lbEmpty').classList.toggle('hidden',!none);$('#lbNote').classList.toggle('hidden',!card);$('#quickTints').classList.toggle('hidden',!!card);
+   $$('#quickTints .qt').forEach(b=>b.classList.toggle('on',b.dataset.t===l.tint))}
   const L=logoById(l.id);const card=L&&L.modo==='tarjeta';
   $('#logoOpts').classList.toggle('hidden',l.id==='ninguno');
   ['#tintTitle','#tintes','#badgeSwitch'].forEach(s=>$(s).classList.toggle('hidden',!!card));

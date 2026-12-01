@@ -181,3 +181,22 @@ textarea{resize:vertical}
 .sw-btn{aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}
 .sw-btn.on{outline:3px solid var(--acc);outline-offset:2px}
 .chip.fx.on{background:#43659f;border-color:var(--acc)}
+
+/* Barra rápida del logo */
+.logo-bar{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.lb-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lb-title{font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:600}
+.lb-name{font-size:12px;color:var(--muted);flex:1;min-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-size{display:flex;align-items:center;gap:8px}
+.lb-size output{min-width:44px;text-align:center;font-size:13px;font-weight:600}
+.rbtn{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.rbtn:hover{border-color:var(--acc)}
+.rbtn:active{background:#43659f}
+.lb-colors{display:flex;flex-wrap:wrap;gap:8px}
+.qt{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0;position:relative}
+.qt.on{outline:3px solid var(--acc);outline-offset:2px}
+.qt input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.lb-note{margin:0;font-size:12px;color:var(--muted)}
+.logo-bar.disabled .lb-size,.logo-bar.disabled .lb-colors{opacity:.4;pointer-events:none}
+@media (min-width:901px){.preview-col{max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin}}
+.preview-col>*{flex-shrink:0}

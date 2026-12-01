@@ -27,7 +27,7 @@
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=5">
+<link rel="stylesheet" href="estilos.css?v=8">
 </head>
 <body>
 <header class="top">
@@ -57,7 +57,22 @@
     <div class="stage">
       <div class="device" id="deviceFrame"><canvas id="preview" aria-label="Vista previa del fondo"></canvas></div>
     </div>
-    <p class="hint">Arrastrá los logos y la frase para moverlos. Con la rueda del mouse o pellizcando con dos dedos cambiás el tamaño.</p>
+    <div class="logo-bar" id="logoBar">
+      <div class="lb-row">
+        <span class="lb-title">Logo</span>
+        <div class="seg" id="slotTabs2"><button data-slot="0">1</button><button data-slot="1">2</button></div>
+        <span class="lb-name" id="lbName"></span>
+        <div class="lb-size">
+          <button class="rbtn" id="sizeMinus" aria-label="Achicar logo">−</button>
+          <output id="sizeOut"></output>
+          <button class="rbtn" id="sizePlus" aria-label="Agrandar logo">+</button>
+        </div>
+      </div>
+      <div class="lb-colors" id="quickTints"></div>
+      <p class="lb-note hidden" id="lbNote">Las tarjetas 2025 mantienen sus colores originales.</p>
+      <p class="lb-note hidden" id="lbEmpty">No hay logo en este lugar. Elegí uno en la sección <b>Logos</b>.</p>
+    </div>
+    <p class="hint">Arrastrá los logos y la frase para moverlos. También podés cambiar el tamaño con la rueda del mouse o pellizcando con dos dedos.</p>
     <div class="preview-actions">
       <button class="btn ghost" id="btnVariante">Otra variante</button>
       <label class="switch"><input type="checkbox" id="lock" checked><span>Ver con la hora</span></label>
@@ -186,7 +201,7 @@
   </div>
 </div>
 
-<script src="fondos.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="fondos.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
