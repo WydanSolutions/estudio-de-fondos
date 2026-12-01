@@ -20,7 +20,7 @@ const FAMILIAS={
     'Champagne':{bg:'#f8f0e8',c1:'#efdcd3',c2:'#dfbcb1',c3:'#b98f82',acc:'#8c7a6b'},
     'Rosa noche':{bg:'#1c2438',c1:'#2d3653',c2:'#c98a9c',c3:'#e8b4c1',acc:'#f6d9e0'}},
   'Azules':{
-    'Azul Wydan':{bg:'#eef3f8',c1:'#d3e1ee',c2:'#a3bfd9',c3:'#4f7aa3',acc:'#1b2a44'},
+    'Azul Wydan':{bg:'#e8f0f8',c1:'#c4d9ee',c2:'#8bb0d6',c3:'#3d6a92',acc:'#1b2a44'},
     'Cielo':{bg:'#f2f8fc',c1:'#d6ecf8',c2:'#a9d3ee',c3:'#5fa3cf',acc:'#1e3a5f'},
     'Océano':{bg:'#e9f4f4',c1:'#bfe0e0',c2:'#7cbcc2',c3:'#2f7f8c',acc:'#0f2f3d'},
     'Denim':{bg:'#eef1f6',c1:'#c9d3e6',c2:'#8fa3c8',c3:'#4a5f8f',acc:'#1c2540'}},
@@ -140,7 +140,7 @@ function tintSample(st,l){const P=st.colors;switch(l.tint){case 'original':retur
 // ---------- estado ----------
 const LDEF={id:'ninguno',tint:'original',tintColor:'#1f3350',size:34,x:0.5,y:0.58,alpha:1,badge:false,badgeColor:'#ffffff'};
 const mkL=(id,o={})=>({...LDEF,id,...o});
-const DEF={device:'iphone18pm',orient:'v',design:'degrade',pal:'Rosa Wydan',colors:{...PALETAS['Rosa Wydan']},seed:1,dens:0.5,esc:1,grain:12,
+const DEF={device:'iphone18pm',orient:'v',design:'degrade',pal:'Azul Wydan',colors:{...PALETAS['Azul Wydan']},seed:1,dens:0.5,esc:1,grain:12,
   logos:[mkL('wydan_arbol',{badge:true}),mkL('ninguno',{tint:'marino',y:0.72})],slot:0,
   text:'',font:'script',textSize:120,textColor:'acc',textCustom:'#1f3350',tx:0.5,ty:0.8,lock:true};
 const LAYOUTS=[
@@ -150,7 +150,7 @@ const LAYOUTS=[
   {k:'grande',n:'Uno grande y otro chico',p:[{x:0.5,y:0.54,size:46},{x:0.5,y:0.8,size:22}]},
 ];
 const IDEAS=[
-  {n:'Wydan suave',design:'degrade',pal:'Rosa Wydan',logos:[{id:'wydan_arbol',size:34,y:0.58,badge:true}]},
+  {n:'Wydan suave',design:'degrade',pal:'Azul Wydan',logos:[{id:'wydan_arbol',size:34,y:0.58,badge:true}]},
   {n:'Dúo de marcas',design:'degrade',pal:'Arena',logos:[{id:'wydan_arbol',size:30,y:0.46,badge:true},{id:'wm_mono',tint:'marino',size:40,y:0.66}]},
   {n:'Formas 3D',design:'formas3d',pal:'Rosa Wydan'},
   {n:'Esferas 3D',design:'esferas3d',pal:'Lavanda'},
@@ -180,10 +180,10 @@ function ideaState(i,base=state){const s=clone(DEF);Object.assign(s,clone(i));de
   if(base){s.device=base.device;s.orient=base.orient;s.lock=base.lock}if(ls[0].id!=='ninguno'&&ls[1].id!=='ninguno')fitLayout(s,'apilados');return s}
 
 let state;
-try{const sv=JSON.parse(localStorage.getItem('estudioFondos3')||'null');state=sv?{...clone(DEF),...sv}:clone(DEF)}catch(e){state=clone(DEF)}
+try{const sv=JSON.parse(localStorage.getItem('estudioFondos5')||'null');state=sv?{...clone(DEF),...sv}:clone(DEF)}catch(e){state=clone(DEF)}
 state.colors={...DEF.colors,...state.colors};if(!Array.isArray(state.logos)||state.logos.length<2)state.logos=clone(DEF.logos);
 state.logos=state.logos.map(l=>({...LDEF,...l,id:l.id==='propio'?'ninguno':l.id}));if(!F.D[state.design])state.design='degrade';
-const save=()=>{try{localStorage.setItem('estudioFondos3',JSON.stringify(state))}catch(e){}};
+const save=()=>{try{localStorage.setItem('estudioFondos5',JSON.stringify(state))}catch(e){}};
 const cur=()=>state.logos[state.slot];
 
 // ---------- dibujo ----------
@@ -311,7 +311,7 @@ function buildCats(){const box=$('#cats');box.innerHTML='';[['todos','Todos'],..
 function buildDesigns(){const box=$('#disenos');box.innerHTML='';Object.entries(F.D).filter(([k,d])=>catSel==='todos'||d.cat===catSel).forEach(([k,d])=>{const b=makeThumb(d.nombre,()=>{state.design=k;syncUI();refresh();scheduleSug()});b.dataset.d=k;b.classList.toggle('on',k===state.design);box.appendChild(b)});refreshDesignThumbs(0)}
 let dtT;function refreshDesignThumbs(delay=350){clearTimeout(dtT);dtT=setTimeout(()=>{$$('#disenos .thumb').forEach(b=>{const s=clone(state);s.design=b.dataset.d;s.logos=[mkL('ninguno'),mkL('ninguno')];s.text='';queueThumb(b.querySelector('canvas'),s,260)})},delay)}
 // Paletas
-let famSel=FAM_OF[state.pal]||'Rosas';
+let famSel=FAM_OF[state.pal]||'Azules';
 function buildFams(){const box=$('#familias');box.innerHTML='';Object.keys(FAMILIAS).forEach(f=>{const b=document.createElement('button');b.className='chip plain'+(f===famSel?' on':'');b.textContent=f;b.onclick=()=>{famSel=f;buildFams();buildPals()};box.appendChild(b)})}
 function buildPals(){const box=$('#paletas');box.innerHTML='';Object.entries(FAMILIAS[famSel]).forEach(([n,p])=>{const b=document.createElement('button');b.className='chip'+(n===state.pal?' on':'');b.dataset.p=n;
   b.innerHTML=`<span class="dots">${['bg','c1','c2','c3','acc'].map(k=>`<i style="background:${p[k]}"></i>`).join('')}</span>${n}`;
@@ -427,7 +427,7 @@ function buildTips(){
 }
 let sugT;function scheduleSug(){clearTimeout(sugT);sugT=setTimeout(buildSug,700)}
 function buildSug(){
-  const box=$('#sugerencias');box.innerHTML='';const fam=FAM_OF[state.pal]||'Rosas';const dark=F.isDark(state.colors.bg);const cat=F.D[state.design].cat;
+  const box=$('#sugerencias');box.innerHTML='';const fam=FAM_OF[state.pal]||'Azules';const dark=F.isDark(state.colors.bg);const cat=F.D[state.design].cat;
   const pals=(f,fn=()=>true)=>Object.keys(FAMILIAS[f]).filter(n=>n!==state.pal&&fn(PALETAS[n]));
   const out=[];
   const p1=rpick(pals(fam,p=>F.isDark(p.bg)===dark)||[]);if(p1)out.push({l:`Misma idea en ${p1}`,s:{...clone(state),pal:p1,colors:{...PALETAS[p1]}}});
@@ -452,7 +452,7 @@ $('#btnSorpresa').onclick=async()=>{const keys=Object.keys(F.D).filter(k=>k!=='m
 // ---------- cuestionario ----------
 const Q={step:0,a:{}};
 const QDEV=[['iphone18pm','iPhone','📱'],['android','Android','📱'],['ipad11','iPad','▭'],['tabs6lite','Tablet Samsung','▭'],['mba13','Notebook','💻'],['aw46','Reloj','⌚']];
-const QCAT={suaves:['degrade','Rosa Wydan'],patrones:['damero','Rosa Wydan'],formas:['arcos','Terracota'],paisajes:['montanas','Atardecer'],noche:['brillos','Medianoche'],'3d':['formas3d','Lavanda']};
+const QCAT={suaves:['degrade','Azul Wydan'],patrones:['damero','Rosa Wydan'],formas:['arcos','Terracota'],paisajes:['montanas','Atardecer'],noche:['brillos','Medianoche'],'3d':['formas3d','Lavanda']};
 const QSTEPS=[
   {t:'¿Para qué dispositivo es?',s:'Así preparamos el tamaño justo.',r:body=>grid(body,QDEV.map(([id,n,ic])=>({k:id,html:`<span class="ico">${ic}</span>${n}`})),'device',false)},
   {t:'¿Qué estilo te gusta más?',s:'Podés elegir varios.',r:body=>grid(body,Object.entries(QCAT).map(([k,[d,p]])=>({k,label:F.CATS[k],st:{...ideaState({design:d,pal:p}),device:'iphone15pm'}})),'cats',true)},
