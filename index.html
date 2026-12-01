@@ -6,11 +6,28 @@
 <title>Estudio de Fondos · Wydan & W. Machado</title>
 <meta name="description" content="Creá fondos de pantalla aesthetic para iPhone, Android, iPad, tablets, notebooks y relojes, con los logos de Wydan Solutions y el Estudio Contable W. Machado.">
 <meta name="theme-color" content="#24395e">
+<!-- Vista previa al compartir (WhatsApp, Instagram, Facebook, etc.) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Estudio de Fondos">
+<meta property="og:locale" content="es_LA">
+<meta property="og:title" content="Estudio de Fondos · Wydan & W. Machado">
+<meta property="og:description" content="Creá fondos de pantalla aesthetic con tu logo para iPhone, Android, iPad, notebook y reloj. Más de 50 diseños, colores sólidos y efectos.">
+<meta property="og:url" content="https://wydansolutions.github.io/estudio-de-fondos/">
+<meta property="og:image" content="https://wydansolutions.github.io/estudio-de-fondos/assets/vista-previa.jpg">
+<meta property="og:image:secure_url" content="https://wydansolutions.github.io/estudio-de-fondos/assets/vista-previa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Estudio de Fondos: fondos de pantalla con los logos de Wydan y W. Machado">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Estudio de Fondos · Wydan & W. Machado">
+<meta name="twitter:description" content="Creá fondos de pantalla aesthetic con tu logo para iPhone, Android, iPad, notebook y reloj.">
+<meta name="twitter:image" content="https://wydansolutions.github.io/estudio-de-fondos/assets/vista-previa.jpg">
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=4">
+<link rel="stylesheet" href="estilos.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -69,6 +86,13 @@
       <div class="thumbs small" id="disenos"></div>
     </div>
 
+    <div class="card" id="solidCard">
+      <h2>Color sólido</h2>
+      <p class="sub">Elegí el color del fondo liso. Después sumale un efecto si querés.</p>
+      <div class="swatches" id="solidos"></div>
+      <label class="inline-color"><input type="color" data-k="solid"><span>Cualquier otro color</span></label>
+    </div>
+
     <div class="card">
       <h2>Colores</h2>
       <div class="chips filter" id="familias"></div>
@@ -84,6 +108,13 @@
         <button class="btn ghost small-btn" id="btnMezclar">Mezclar colores</button>
         <label class="inline-color"><input type="color" id="colorBase" value="#3d6a92"><span>Crear paleta desde un color</span></label>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Efectos</h2><button class="btn ghost tiny" id="btnSinFx">Quitar efectos</button></div>
+      <p class="sub">Funcionan sobre cualquier diseño, también sobre los colores sólidos. Podés combinar varios.</p>
+      <div class="chips" id="efectos"></div>
+      <div class="range"><label>Intensidad de los efectos <output data-out="fxk"></output></label><input type="range" min="0.1" max="1" step="0.01" data-k="fxk"></div>
     </div>
 
     <div class="card">
@@ -155,7 +186,7 @@
   </div>
 </div>
 
-<script src="fondos.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="fondos.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

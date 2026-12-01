@@ -175,3 +175,9 @@ textarea{resize:vertical}
   .layout{padding:10px 14px 30px}
   .card{padding:16px 14px 14px}
 }
+
+/* Colores sólidos */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:10px;margin:6px 0 4px}
+.sw-btn{aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0;box-shadow:0 4px 10px -4px rgba(0,0,0,.6)}
+.sw-btn.on{outline:3px solid var(--acc);outline-offset:2px}
+.chip.fx.on{background:#43659f;border-color:var(--acc)}

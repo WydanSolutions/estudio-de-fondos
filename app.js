@@ -140,7 +140,7 @@ function tintSample(st,l){const P=st.colors;switch(l.tint){case 'original':retur
 // ---------- estado ----------
 const LDEF={id:'ninguno',tint:'original',tintColor:'#1f3350',size:34,x:0.5,y:0.58,alpha:1,badge:false,badgeColor:'#ffffff'};
 const mkL=(id,o={})=>({...LDEF,id,...o});
-const DEF={device:'iphone18pm',orient:'v',design:'degrade',pal:'Azul Wydan',colors:{...PALETAS['Azul Wydan']},seed:1,dens:0.5,esc:1,grain:12,
+const DEF={device:'iphone18pm',orient:'v',design:'degrade',pal:'Azul Wydan',colors:{...PALETAS['Azul Wydan']},seed:1,dens:0.5,esc:1,grain:12,solid:'#3d6a92',fx:[],fxk:0.6,
   logos:[mkL('wydan_arbol',{badge:true}),mkL('ninguno',{tint:'marino',y:0.72})],slot:0,
   text:'',font:'script',textSize:120,textColor:'acc',textCustom:'#1f3350',tx:0.5,ty:0.8,lock:true};
 const LAYOUTS=[
@@ -152,6 +152,11 @@ const LAYOUTS=[
 const IDEAS=[
   {n:'Wydan suave',design:'degrade',pal:'Azul Wydan',logos:[{id:'wydan_arbol',size:34,y:0.58,badge:true}]},
   {n:'Dúo de marcas',design:'degrade',pal:'Arena',logos:[{id:'wydan_arbol',size:30,y:0.46,badge:true},{id:'wm_mono',tint:'marino',size:40,y:0.66}]},
+  {n:'Azul acanalado',design:'solido',pal:'Azul Wydan',solid:'#3d6a92',fx:['acanalado','luz'],logos:[{id:'wydan_arbol',tint:'blanco',size:34,y:0.58}]},
+  {n:'Cristal Wydan',design:'solidoDegrade',pal:'Azul Wydan',solid:'#8bb0d6',fx:['cristal','destellos'],logos:[{id:'wydan_arbol',size:28,y:0.5,badge:true},{id:'wm_mono',tint:'marino',size:34,y:0.66}]},
+  {n:'Negro elegante',design:'solidoRadial',pal:'Medianoche',solid:'#2a2a2e',fx:['vineta','marco'],logos:[{id:'wm_completo',tint:'plateado',size:56,y:0.55}]},
+  {n:'Rosa holográfico',design:'solidoRadial',pal:'Rosa Wydan',solid:'#e7a1b2',fx:['holo','destellos'],logos:[{id:'wydan_arbol',tint:'blanco',size:30,y:0.58}]},
+  {n:'Salvia esmerilado',design:'dosTonos',pal:'Salvia',solid:'#8fa98a',fx:['esmerilado','lino'],logos:[{id:'wm_firma',tint:'blanco',size:48,y:0.42}]},
   {n:'Formas 3D',design:'formas3d',pal:'Rosa Wydan'},
   {n:'Esferas 3D',design:'esferas3d',pal:'Lavanda'},
   {n:'Cintas 3D',design:'cintas3d',pal:'Azul Wydan',logos:[{id:'wydan_arbol',size:30,y:0.58,badge:true}]},
@@ -182,7 +187,7 @@ function ideaState(i,base=state){const s=clone(DEF);Object.assign(s,clone(i));de
 let state;
 try{const sv=JSON.parse(localStorage.getItem('estudioFondos5')||'null');state=sv?{...clone(DEF),...sv}:clone(DEF)}catch(e){state=clone(DEF)}
 state.colors={...DEF.colors,...state.colors};if(!Array.isArray(state.logos)||state.logos.length<2)state.logos=clone(DEF.logos);
-state.logos=state.logos.map(l=>({...LDEF,...l,id:l.id==='propio'?'ninguno':l.id}));if(!F.D[state.design])state.design='degrade';
+state.logos=state.logos.map(l=>({...LDEF,...l,id:l.id==='propio'?'ninguno':l.id}));if(!F.D[state.design])state.design='degrade';if(!Array.isArray(state.fx))state.fx=[];if(!state.solid)state.solid='#3d6a92';
 const save=()=>{try{localStorage.setItem('estudioFondos5',JSON.stringify(state))}catch(e){}};
 const cur=()=>state.logos[state.slot];
 
@@ -191,8 +196,8 @@ function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,
 function patternTile(st){let L=logoById(st.logos[0].id);if(!L||!L.base||L.modo==='tarjeta'){L=logoById(st.logos[1].id);if(!L||!L.base||L.modo==='tarjeta')L=logoById('wydan_arbol')}return L.base?tinted(L,'solid',st.colors.c3):null}
 function drawBg(c,W,H,st){
   F.seed(st.design+'|'+st.seed+'|'+JSON.stringify(st.colors));
-  const o={u:Math.min(W,H)/1290,dens:st.dens,esc:st.esc,tile:st.design==='monograma'?patternTile(st):null};
-  c.save();F.D[st.design].draw(c,W,H,st.colors,o);c.restore();
+  const o={u:Math.min(W,H)/1290,dens:st.dens,esc:st.esc,solid:st.solid,tile:st.design==='monograma'?patternTile(st):null};
+  c.save();F.D[st.design].draw(c,W,H,st.colors,o);c.restore();F.applyFx(c,W,H,st.colors,o,st.fx||[],st.fxk??0.6);
   c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.filter='none';c.shadowColor='transparent';
   F.grain(c,W,H,st.grain);
 }
@@ -243,7 +248,7 @@ function drawGuides(c,W,H,g){c.save();c.setLineDash([8,6]);c.strokeStyle='rgba(1
   if(g.box){const b=g.box;c.setLineDash([]);c.strokeStyle='rgba(255,255,255,.85)';c.strokeRect(b.x0*W-3,b.y0*H-3,(b.x1-b.x0)*W+6,(b.y1-b.y0)*H+6)}c.restore()}
 
 const bgCache={key:'',canvas:document.createElement('canvas')};
-function bgKey(st,W,H){return [st.design,st.seed,JSON.stringify(st.colors),st.dens,st.esc,st.grain,W,H,st.design==='monograma'?st.logos.map(l=>l.id).join(','):''].join('|')}
+function bgKey(st,W,H){return [st.design,st.seed,JSON.stringify(st.colors),st.dens,st.esc,st.grain,st.solid,(st.fx||[]).join('+'),st.fxk,W,H,st.design==='monograma'?st.logos.map(l=>l.id).join(','):''].join('|')}
 function renderAll(cv,st,scale,opts={}){
   const {d,w,h}=dims(st);const W=Math.max(2,Math.round(w*scale)),H=Math.max(2,Math.round(h*scale));if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;const c=cv.getContext('2d');
   if(opts.cache){const key=bgKey(st,W,H);if(bgCache.key!==key){const bc=bgCache.canvas;bc.width=W;bc.height=H;drawBg(bc.getContext('2d'),W,H,st);bgCache.key=key}c.drawImage(bgCache.canvas,0,0)}
@@ -318,6 +323,11 @@ function buildPals(){const box=$('#paletas');box.innerHTML='';Object.entries(FAM
   b.onclick=async()=>{state.pal=n;state.colors={...p};syncUI();await refresh();autoTint(false);refreshDesignThumbs();scheduleSug()};box.appendChild(b)})}
 $$('[data-color]').forEach(inp=>inp.addEventListener('input',()=>{state.colors[inp.dataset.color]=inp.value;state.pal='';syncUI(false);refresh();refreshDesignThumbs()}));
 $('#btnMezclar').onclick=()=>{const k=['c1','c2','c3'];const v=k.map(x=>state.colors[x]);for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[v[i],v[j]]=[v[j],v[i]]}k.forEach((x,i)=>state.colors[x]=v[i]);state.pal='';syncUI();refresh();refreshDesignThumbs()};
+// colores sólidos y efectos
+const SOLIDOS=['#3d6a92','#1b2a44','#8bb0d6','#cfe0f1','#5fa3cf','#2f7f8c','#e7a1b2','#f6d5dc','#c97b90','#b9a3d9','#8c7cc4','#9fb8a0','#5d7f72','#e8dccb','#a68a6d','#c8553d','#f2c26b','#2a2a2e','#141414','#ffffff'];
+SOLIDOS.forEach(col=>{const b=document.createElement('button');b.className='sw-btn';b.dataset.c=col;b.style.background=col;b.title=col;b.onclick=()=>{state.solid=col;syncUI();refresh();refreshDesignThumbs()};$('#solidos').appendChild(b)});
+Object.entries(F.E).forEach(([k,e])=>{const b=document.createElement('button');b.className='chip plain fx';b.dataset.fx=k;b.textContent=e.nombre;b.onclick=()=>{const a=state.fx=state.fx||[];const i=a.indexOf(k);i>=0?a.splice(i,1):a.push(k);syncUI();refresh();refreshDesignThumbs();scheduleSug()};$('#efectos').appendChild(b)});
+$('#btnSinFx').onclick=()=>{state.fx=[];syncUI();refresh();refreshDesignThumbs()};
 $('#colorBase').addEventListener('change',async e=>{state.colors=paletteFromColor(e.target.value,false);state.pal='';syncUI();await refresh();autoTint(false);refreshDesignThumbs();scheduleSug()});
 
 // Logos
@@ -351,10 +361,10 @@ async function applyLayout(L,st=state){L.p.forEach((p,i)=>Object.assign(st.logos
 $('#btnDuo').onclick=async()=>{state.logos[0]={...state.logos[0],id:'wydan_arbol'};state.logos[1]={...state.logos[1],id:'wm_mono',tint:'marino'};await applyLayout(LAYOUTS[0]);syncUI();await refresh();autoTint(true);syncUI()};
 
 // controles genéricos
-const FMT={dens:v=>Math.round(v*100)+'%',esc:v=>'×'+(+v).toFixed(2),grain:v=>v,textSize:v=>v,ty:v=>Math.round(v*100)+'%'};
+const FMT={fxk:v=>Math.round(v*100)+'%',dens:v=>Math.round(v*100)+'%',esc:v=>'×'+(+v).toFixed(2),grain:v=>v,textSize:v=>v,ty:v=>Math.round(v*100)+'%'};
 const LFMT={size:v=>Math.round(v)+'%',y:v=>Math.round(v*100)+'%',x:v=>Math.round(v*100)+'%',alpha:v=>Math.round(v*100)+'%'};
 $$('[data-k]').forEach(el=>{const ev=(el.tagName==='SELECT'||el.type==='checkbox')?'change':'input';el.addEventListener(ev,()=>{const k=el.dataset.k;
-  state[k]=el.type==='range'?Number(el.value):el.type==='checkbox'?el.checked:el.value;syncUI(false);refresh();if(['dens','esc','grain'].includes(k))refreshDesignThumbs()})});
+  state[k]=el.type==='range'?Number(el.value):el.type==='checkbox'?el.checked:el.value;syncUI(false);refresh();if(['dens','esc','grain','solid','fxk'].includes(k))refreshDesignThumbs()})});
 $$('[data-l]').forEach(el=>{const ev=el.type==='checkbox'?'change':'input';el.addEventListener(ev,()=>{const k=el.dataset.l;cur()[k]=el.type==='range'?Number(el.value):el.type==='checkbox'?el.checked:el.value;syncUI(false);refresh()})});
 $('#lock').addEventListener('change',e=>{state.lock=e.target.checked;refresh()});
 $('#btnVariante').onclick=()=>{state.seed=(state.seed||1)+1;refresh()};
@@ -373,6 +383,9 @@ function syncUI(full=true){
   $$('[data-lout]').forEach(o=>o.textContent=LFMT[o.dataset.lout](l[o.dataset.lout]));
   $$('[data-color]').forEach(i=>{if(document.activeElement!==i)i.value=state.colors[i.dataset.color]});
   $$('#disenos .thumb').forEach(b=>b.classList.toggle('on',b.dataset.d===state.design));
+  $('#solidCard').classList.toggle('hidden',F.D[state.design].cat!=='solidos');
+  $$('#solidos .sw-btn').forEach(b=>b.classList.toggle('on',b.dataset.c.toLowerCase()===String(state.solid).toLowerCase()));
+  $$('#efectos .chip').forEach(b=>b.classList.toggle('on',(state.fx||[]).includes(b.dataset.fx)));
   $$('#paletas .chip').forEach(b=>b.classList.toggle('on',b.dataset.p===state.pal));
   $$('.logo-opt').forEach(b=>b.classList.toggle('on',b.dataset.l===l.id));
   $$('#tintes .chip').forEach(b=>b.classList.toggle('on',b.dataset.t===l.tint));
@@ -418,6 +431,7 @@ function buildTips(){
     if(state.grain<4&&!F.isDark(state.colors.bg))tips.push({t:'Un toque de textura de papel le da ese acabado suave tipo Pinterest.',a:'Agregar',f:()=>{state.grain=12}});
     if(state.logos.every(l=>l.id==='ninguno'))tips.push({t:'Sumá tu logo chiquito y con algo de transparencia para un fondo de marca sutil.',a:'Agregar logo',f:()=>{Object.assign(state.logos[0],{id:'wydan_arbol',size:24,alpha:0.9,x:0.5,y:0.6,badge:true})}});
     else if(state.logos.filter(l=>l.id!=='ninguno').length===1)tips.push({t:'Probá combinar Wydan con el Estudio W. Machado en el mismo fondo.',a:'Ver cómo queda',f:()=>{state.logos[0].id='wydan_arbol';state.logos[1].id='wm_mono';state.logos[1].tint='marino';return applyLayout(LAYOUTS[0])}});
+    if(F.D[state.design].cat==='solidos'&&!(state.fx||[]).length)tips.push({t:'Los colores sólidos quedan divinos con un efecto. Probá el vidrio acanalado con luz suave.',a:'Probar',f:()=>{state.fx=['acanalado','luz']}});
     if(!state.text&&d.t!=='watch')tips.push({t:'Una frase corta en letra manuscrita queda muy aesthetic. Por ejemplo: “Creciendo juntos”.',a:'Agregar frase',f:()=>{state.text='Creciendo juntos';state.font='script';state.ty=0.82;state.tx=0.5}});
   }
   const ul=$('#tips');ul.innerHTML='';
@@ -433,8 +447,9 @@ function buildSug(){
   const p1=rpick(pals(fam,p=>F.isDark(p.bg)===dark)||[]);if(p1)out.push({l:`Misma idea en ${p1}`,s:{...clone(state),pal:p1,colors:{...PALETAS[p1]}}});
   const otherF=Object.keys(FAMILIAS).filter(f=>f!==fam&&(dark?f==='Oscuros'||f==='Vibrantes':f!=='Oscuros'));const f2=rpick(otherF);const p2=rpick(pals(f2,p=>F.isDark(p.bg)===dark)||pals(f2));if(p2)out.push({l:`Probalo en ${p2}`,s:{...clone(state),pal:p2,colors:{...PALETAS[p2]}}});
   const same=Object.keys(F.D).filter(k=>F.D[k].cat===cat&&k!==state.design);const d3=rpick(same);if(d3)out.push({l:`${F.D[d3].nombre} con tus colores`,s:{...clone(state),design:d3}});
-  if(state.logos.some(l=>l.id==='ninguno')){const s=clone(state);s.logos[0]={...s.logos[0],id:'wydan_arbol',badge:true};s.logos[1]={...s.logos[1],id:'wm_mono',tint:dark?'plateado':'marino'};LAYOUTS[0].p.forEach((p,i)=>Object.assign(s.logos[i],p));fitLayout(s,'apilados');out.push({l:'Con los dos logos',s})}
+  if(state.logos.some(l=>l.id==='ninguno')){const s=clone(state);s.logos[0]={...s.logos[0],id:'wydan_arbol',badge:true,tint:'original'};s.logos[1]={...s.logos[1],id:'wm_mono',tint:dark?'plateado':'marino'};LAYOUTS[0].p.forEach((p,i)=>Object.assign(s.logos[i],p));fitLayout(s,'apilados');out.push({l:'Con los dos logos',s})}
   else{const td=rpick(Object.keys(F.D).filter(k=>F.D[k].cat==='3d'&&k!==state.design));out.push({l:`${F.D[td].nombre} con tus colores`,s:{...clone(state),design:td}})}
+  const fxs=Object.keys(F.E).filter(k=>!(state.fx||[]).includes(k)&&k!=='desenfoque');const fk=rpick(fxs);if(fk)out.push({l:`Con efecto ${F.E[fk].nombre.toLowerCase()}`,s:{...clone(state),fx:[...(state.fx||[]),fk]}});
   out.forEach(o=>{const b=makeThumb(o.l,async()=>{state={...o.s,slot:state.slot};syncUI();await refresh();autoTint(false);syncUI();refreshAll()});box.appendChild(b);queueThumb(b.querySelector('canvas'),o.s,300)});
 }
 $('#btnOtrasSug').onclick=buildSug;
@@ -442,7 +457,7 @@ $('#btnOtrasSug').onclick=buildSug;
 // ---------- sorprendeme ----------
 $('#btnSorpresa').onclick=async()=>{const keys=Object.keys(F.D).filter(k=>k!=='monograma');const design=rpick(keys);
   let names=Object.keys(PALETAS);if(DARK_DESIGNS.has(design)&&Math.random()<0.5)names=Object.keys(FAMILIAS['Oscuros']);else if(!DARK_DESIGNS.has(design))names=names.filter(n=>!F.isDark(PALETAS[n].bg)||Math.random()<0.25);
-  const pal=rpick(names);const s=clone(state);Object.assign(s,{design,pal,colors:{...PALETAS[pal]},seed:Math.floor(rand(1,9999)),dens:rand(0.3,0.7),esc:rand(0.85,1.2)});
+  const pal=rpick(names);const s=clone(state);Object.assign(s,{design,pal,colors:{...PALETAS[pal]},seed:Math.floor(rand(1,9999)),dens:rand(0.3,0.7),esc:rand(0.85,1.2)});s.solid=PALETAS[pal].c3;s.fxk=rand(0.4,0.8);s.fx=(Math.random()<0.4||F.D[design].cat==='solidos')?[...new Set([rpick(Object.keys(F.E).filter(k=>k!=='desenfoque')),Math.random()<0.5?rpick(['luz','destellos','lino']):'luz'])]:[];
   const opt=rpick(['wydan','estudio','dos','dos','ninguno']);s.logos=[mkL('ninguno'),mkL('ninguno',{tint:'marino'})];
   if(opt==='wydan')s.logos[0]=mkL('wydan_arbol',{size:30,y:0.58,badge:Math.random()<0.5});
   if(opt==='estudio')s.logos[0]=mkL(rpick(['wm_mono','wm_completo','wm_firma']),{tint:'marino',size:44,y:0.56});
@@ -452,7 +467,7 @@ $('#btnSorpresa').onclick=async()=>{const keys=Object.keys(F.D).filter(k=>k!=='m
 // ---------- cuestionario ----------
 const Q={step:0,a:{}};
 const QDEV=[['iphone18pm','iPhone','📱'],['android','Android','📱'],['ipad11','iPad','▭'],['tabs6lite','Tablet Samsung','▭'],['mba13','Notebook','💻'],['aw46','Reloj','⌚']];
-const QCAT={suaves:['degrade','Azul Wydan'],patrones:['damero','Rosa Wydan'],formas:['arcos','Terracota'],paisajes:['montanas','Atardecer'],noche:['brillos','Medianoche'],'3d':['formas3d','Lavanda']};
+const QCAT={solidos:['solidoRadial','Azul Wydan'],suaves:['degrade','Azul Wydan'],patrones:['damero','Rosa Wydan'],formas:['arcos','Terracota'],paisajes:['montanas','Atardecer'],noche:['brillos','Medianoche'],'3d':['formas3d','Lavanda']};
 const QSTEPS=[
   {t:'¿Para qué dispositivo es?',s:'Así preparamos el tamaño justo.',r:body=>grid(body,QDEV.map(([id,n,ic])=>({k:id,html:`<span class="ico">${ic}</span>${n}`})),'device',false)},
   {t:'¿Qué estilo te gusta más?',s:'Podés elegir varios.',r:body=>grid(body,Object.entries(QCAT).map(([k,[d,p]])=>({k,label:F.CATS[k],st:{...ideaState({design:d,pal:p}),device:'iphone15pm'}})),'cats',true)},
@@ -483,13 +498,13 @@ function genFromQuiz(a){
   for(let i=0;i<8;i++){const cat=cats[i%cats.length];let pool=Object.keys(F.D).filter(k=>F.D[k].cat===cat&&k!=='monograma');
     if(tono==='claro')pool=pool.filter(k=>!DARK_DESIGNS.has(k));if(!pool.length)pool=Object.keys(F.D).filter(k=>!DARK_DESIGNS.has(k)&&k!=='monograma');
     let design=rpick(pool.filter(k=>!used.has(k)))||rpick(pool);used.add(design);
-    const dark=tono==='oscuro'||(tono==='igual'&&DARK_DESIGNS.has(design));let pal,colors;
+    const dark=tono==='oscuro'||(tono==='igual'&&DARK_DESIGNS.has(design));let pal,colors;const fxPick=i%3===1?[rpick(['luz','acanalado','reflejo','destellos','cristal','esmerilado','holo'])]:(F.D[design].cat==='solidos'?[rpick(['luz','acanalado','reflejo','lino'])]:[]);
     if(a.exact&&(i%2===0||!(a.fams&&a.fams.length))){pal='Tu color';colors=paletteFromColor(a.exact,dark&&!DARK_DESIGNS.has(design))}
     else{const f=rpick(fams);const nm=rpick(Object.keys(FAMILIAS[f]));const p=PALETAS[nm];const pd=F.isDark(p.bg);
       if(tono==='oscuro'&&!pd&&!DARK_DESIGNS.has(design)){pal=nm+' (noche)';colors=paletteFromColor(p.c3,true)}
       else if(tono==='claro'&&pd){pal=nm+' (claro)';colors=paletteFromColor(p.c3,false)}else{pal=nm;colors={...p}}}
     const s=ideaState({design,pal:'Rosa Wydan'},null);s.pal=PALETAS[pal]?pal:'';s.colors=colors;s.device=device;s.orient=state.orient;s.lock=state.lock;s.seed=Math.floor(rand(1,9999));
-    s.dens=Math.max(0.05,Math.min(0.95,(a.detalle??0.5)+rand(-0.08,0.08)));s.text=a.text||'';s.font=a.font||'script';s.ty=0.82;
+    s.dens=Math.max(0.05,Math.min(0.95,(a.detalle??0.5)+rand(-0.08,0.08)));s.solid=dark?colors.c2:colors.c3;s.fx=fxPick;s.fxk=0.6;s.text=a.text||'';s.font=a.font||'script';s.ty=0.82;
     const darkBg=F.isDark(colors.bg)||DARK_DESIGNS.has(design);const wT=darkBg?'blanco':'original',mT=darkBg?'plateado':'marino';const lg=a.logo||'wydan';
     if(lg==='wydan')s.logos[0]=mkL('wydan_arbol',{tint:wT,size:30,y:0.58,badge:i%2===0&&!darkBg});
     if(lg==='estudio')s.logos[0]=mkL(['wm_mono','wm_completo','wm_firma','wm_tarjeta_azul'][i%4],{tint:mT,size:[42,54,48,72][i%4],y:0.56});
