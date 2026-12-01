@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fondos Wydan · Creá tu fondo de pantalla</title>
+<meta name="description" content="Estudio de fondos de pantalla aesthetic para iPhone, en tonos rosa, con los logos de Wydan y del Estudio Contable W. Machado.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="top">
+  <img src="assets/favicon.png" alt="" class="top-logo">
+  <div>
+    <h1>Fondos <em>Wydan</em></h1>
+    <p>Creá tu fondo de pantalla aesthetic para iPhone</p>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- Vista previa -->
+  <section class="preview-col">
+    <div class="phone">
+      <canvas id="preview" aria-label="Vista previa del fondo"></canvas>
+    </div>
+    <div class="preview-actions">
+      <button class="btn ghost" id="btnVariante" title="Mismo diseño, otra composición">Otra variante</button>
+      <label class="switch"><input type="checkbox" id="lock" checked><span>Ver con la hora</span></label>
+    </div>
+    <button class="btn primary big" id="btnDescargar">Descargar fondo</button>
+    <p class="hint" id="hintDescarga">En iPhone: tocá “Descargar fondo” y elegí <b>Guardar imagen</b>. Después, en Fotos → Compartir → <b>Usar como fondo</b>.</p>
+  </section>
+
+  <!-- Controles -->
+  <section class="controls">
+    <div class="card">
+      <h2>Ideas listas</h2>
+      <p class="sub">Tocá una para empezar y después cambiá lo que quieras.</p>
+      <div class="thumbs" id="ideas"></div>
+    </div>
+
+    <div class="card">
+      <h2>Diseño</h2>
+      <div class="thumbs small" id="disenos"></div>
+    </div>
+
+    <div class="card">
+      <h2>Colores</h2>
+      <div class="chips" id="paletas"></div>
+      <div class="colors">
+        <label><input type="color" data-color="bg"><span>Fondo</span></label>
+        <label><input type="color" data-color="c1"><span>Rosa 1</span></label>
+        <label><input type="color" data-color="c2"><span>Rosa 2</span></label>
+        <label><input type="color" data-color="c3"><span>Rosa 3</span></label>
+        <label><input type="color" data-color="acc"><span>Detalle</span></label>
+      </div>
+      <button class="btn ghost small-btn" id="btnMezclar">Mezclar colores</button>
+    </div>
+
+    <div class="card">
+      <h2>Ajustes</h2>
+      <div class="range"><label>Cantidad de elementos <output data-out="dens"></output></label><input type="range" min="0" max="1" step="0.01" data-k="dens"></div>
+      <div class="range"><label>Tamaño de los elementos <output data-out="esc"></output></label><input type="range" min="0.5" max="1.8" step="0.01" data-k="esc"></div>
+      <div class="range"><label>Textura de papel <output data-out="grain"></output></label><input type="range" min="0" max="40" step="1" data-k="grain"></div>
+    </div>
+
+    <div class="card">
+      <h2>Logo</h2>
+      <div class="logo-groups" id="logos"></div>
+      <div id="subirBox" class="upload hidden">
+        <input type="file" id="archivoLogo" accept="image/*">
+        <label class="switch"><input type="checkbox" id="quitarFondo" checked><span>Quitar el fondo blanco o negro</span></label>
+      </div>
+      <div id="logoOpts">
+        <h3>Color del logo</h3>
+        <div class="chips" id="tintes"></div>
+        <label class="inline-color hidden" id="tintCustomBox"><input type="color" data-k="tintColor"><span>Elegí el color</span></label>
+        <div class="range"><label>Tamaño <output data-out="logoSize"></output></label><input type="range" min="8" max="90" step="1" data-k="logoSize"></div>
+        <div class="range"><label>Altura <output data-out="ly"></output></label><input type="range" min="0.05" max="0.95" step="0.005" data-k="ly"></div>
+        <div class="range"><label>Izquierda / derecha <output data-out="lx"></output></label><input type="range" min="0.1" max="0.9" step="0.005" data-k="lx"></div>
+        <div class="range"><label>Transparencia <output data-out="logoAlpha"></output></label><input type="range" min="0.1" max="1" step="0.01" data-k="logoAlpha"></div>
+        <label class="switch"><input type="checkbox" data-k="badge"><span>Ponerlo dentro de un círculo</span></label>
+        <label class="inline-color" id="badgeColorBox"><input type="color" data-k="badgeColor"><span>Color del círculo</span></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Frase</h2>
+      <textarea data-k="text" rows="2" placeholder="Ej: Creciendo juntos"></textarea>
+      <div class="row2">
+        <label>Letra
+          <select data-k="font">
+            <option value="script">Manuscrita</option>
+            <option value="serif">Elegante</option>
+            <option value="play">Clásica</option>
+            <option value="sans">Moderna</option>
+          </select>
+        </label>
+        <label>Color
+          <select data-k="textColor">
+            <option value="acc">Detalle</option>
+            <option value="c3">Rosa oscuro</option>
+            <option value="white">Blanco</option>
+            <option value="custom">Otro…</option>
+          </select>
+        </label>
+      </div>
+      <label class="inline-color hidden" id="textCustomBox"><input type="color" data-k="textCustom"><span>Elegí el color</span></label>
+      <div class="range"><label>Tamaño <output data-out="textSize"></output></label><input type="range" min="40" max="260" step="1" data-k="textSize"></div>
+      <div class="range"><label>Altura <output data-out="ty"></output></label><input type="range" min="0.05" max="0.95" step="0.005" data-k="ty"></div>
+    </div>
+
+    <div class="card">
+      <h2>Modelo de iPhone</h2>
+      <select data-k="res" class="full">
+        <option value="1290x2796">iPhone 14/15 Pro Max · 15/16 Plus (1290×2796)</option>
+        <option value="1320x2868">iPhone 16/17 Pro Max (1320×2868)</option>
+        <option value="1206x2622">iPhone 16/17 Pro (1206×2622)</option>
+        <option value="1179x2556">iPhone 14/15 Pro · 15/16 (1179×2556)</option>
+        <option value="1170x2532">iPhone 12/13/14 (1170×2532)</option>
+        <option value="1080x2340">iPhone mini (1080×2340)</option>
+      </select>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">Hecho con cariño por <b>Wydan Solutions</b></footer>
+
+<script src="fondos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
